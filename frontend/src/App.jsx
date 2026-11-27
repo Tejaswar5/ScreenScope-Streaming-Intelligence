@@ -1,0 +1,16 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import Layout from './components/Layout'
+import { AuthProvider } from './context/AuthContext'
+import Dashboard from './pages/Dashboard'
+import Discover from './pages/Discover'
+import TitleDetails from './pages/TitleDetails'
+import Recommendations from './pages/Recommendations'
+import Analytics from './pages/Analytics'
+import AIAnalyst from './pages/AIAnalyst'
+import DatasetManagement from './pages/DatasetManagement'
+import Watchlist from './pages/Watchlist'
+import AuthPage from './pages/AuthPage'
+import NotFound from './pages/NotFound'
+import Settings from './pages/Settings'
+
+export default function App(){return <BrowserRouter><AuthProvider><Routes><Route element={<Layout/>}><Route index element={<Dashboard/>}/><Route path="discover" element={<Discover/>}/><Route path="title/:id" element={<TitleDetails/>}/><Route path="recommendations" element={<Recommendations/>}/><Route path="analytics" element={<Analytics/>}/><Route path="ai-analyst" element={<AIAnalyst/>}/><Route path="dataset" element={<DatasetManagement/>}/><Route path="watchlist" element={<Watchlist/>}/><Route path="settings" element={<Settings/>}/><Route path="login" element={<AuthPage/>}/><Route path="register" element={<AuthPage/>}/><Route path="404" element={<NotFound/>}/><Route path="*" element={<NotFound/>}/></Route></Routes></AuthProvider></BrowserRouter>}

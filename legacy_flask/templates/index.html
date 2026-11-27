@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Overview · Netflix Content Intelligence{% endblock %}
+{% block breadcrumb %}Overview{% endblock %}
+{% block content %}
+  {% if stats %}
+    <section class="welcome-row">
+      <div><div class="eyebrow"><span class="eyebrow-line"></span> CONTENT EXPLORER / 01</div><h1>Discover your next<br><em>great watch.</em></h1><p class="section-intro">A smarter way to explore the Netflix catalog, uncover patterns and find titles connected by content.</p></div>
+      <a class="button button-primary" href="{{ url_for('web.discover') }}">Explore catalog <span>↗</span></a>
+    </section>
+
+    {% if featured %}
+    <section class="featured-banner">
+      {% set hero_image = featured.get('Image') if featured.get('Image') and featured.get('Image').startswith('https://') else '' %}
+      {% set hero_poster = featured.get('Poster') if featured.get('Poster') and featured.get('Poster').startswith('https://') else '' %}
+      {% if hero_image or hero_poster %}<img class="featured-backdrop" src="{{ hero_image or hero_poster }}" data-fallback="{{ hero_poster if hero_image and hero_poster else '' }}" data-placeholder="{{ url_for('static', filename='images/poster-placeholder.svg') }}" alt="" aria-hidden="true">{% endif %}
+      <div class="featured-scrim"></div>
+      <div class="featured-content">
+        <div class="eyebrow light-eyebrow"><span class="eyebrow-line"></span> EDITOR'S DATA PICK · HIGHEST AVAILABLE IMDb SCORE</div>
+        <div class="featured-kicker">{{ featured.get('Series or Movie') or 'FEATURED TITLE' }}{% if featured.get('Release Year') %} · {{ featured.get('Release Year') }}{% endif %}</div>
+        <h2>{{ featured.get('Title') }}</h2>
+        <div class="featured-tags">
+          {% if featured.get('IMDb Score') is not none %}<span class="featured-rating">★ {{ '%.1f'|format(featured.get('IMDb Score')|float) }} IMDb</span>{% endif %}
+          {% if featured.get('Genre') %}<span>{{ featured.get('Genre') }}</span>{% endif %}
+        </div>
+        <p>{{ featured.get('Summary') or 'Explore the available dataset metadata and discover similar titles.' }}</p>
+        <div class="featured-actions"><a class="button button-primary" href="{{ url_for('web.content_detail', content_id=featured.content_id) }}">View details <span>↗</span></a>{% if featured.get('Netflix Link') and featured.get('Netflix Link').startswith('https://') %}<a class="button button-ghost" href="{{ featured.get('Netflix Link') }}" target="_blank" rel="noopener noreferrer">Open on Netflix ↗</a>{% endif %}</div>
+      </div>
+      <div class="featured-index"><span>FEATURED</span><strong>01</strong></div>
+    </section>
+    {% endif %}
+
+    <section class="metrics-grid" aria-label="Catalog summary">
+      <div class="metric-card"><div class="metric-top"><span>TOTAL TITLES</span><span class="metric-icon">▣</span></div><strong>{{ "{:,}".format(stats.total_titles) }}</strong><small>Records in source dataset</small></div>
+      <div class="metric-card"><div class="metric-top"><span>MOVIES</span><span class="metric-icon">◩</span></div><strong>{{ "{:,}".format(stats.movies) }}</strong><small>Feature-length content records</small></div>
+      <div class="metric-card"><div class="metric-top"><span>TV SHOWS</span><span class="metric-icon">▤</span></div><strong>{{ "{:,}".format(stats.tv_shows) }}</strong><small>Series content records</small></div>
+      <div class="metric-card"><div class="metric-top"><span>GENRES</span><span class="metric-icon">✳</span></div><strong>{{ "{:,}".format(stats.total_genres) }}</strong><small>Distinct genre labels</small></div>
+      <div class="metric-card"><div class="metric-top"><span>AVG. IMDb</span><span class="metric-icon">★</span></div><strong>{{ '%.2f'|format(stats.average_imdb_score) if stats.average_imdb_score is not none else '—' }}</strong><small>Across {{ "{:,}".format(stats.rated_titles) }} rated titles</small></div>
+    </section>
+
+    {% if featured_recommendations %}
+    <section class="content-section" id="recommendations">
+      <div class="section-heading"><div><div class="eyebrow">CONTENT-BASED DISCOVERY</div><h2>Because you explored <em>{{ featured.get('Title') }}</em></h2><p>TF-IDF similarity ranked from genre, cast, director, tags and description fields when available.</p></div><a class="text-link" href="{{ url_for('web.content_detail', content_id=featured.content_id) }}">See recommendation logic ↗</a></div>
+      <div class="content-grid content-rail">{% for item in featured_recommendations %}{% include "partials/content_card.html" %}{% endfor %}</div>
+    </section>
+    {% endif %}
+
+    <section class="content-section">
+      <div class="section-heading"><div><div class="eyebrow">RATING-LED DISCOVERY</div><h2>Highest rated titles</h2><p>Sorted by available IMDb score, then vote count. Not a live popularity or trend ranking.</p></div><a class="text-link" href="{{ url_for('web.discover', sort='rating') }}">Browse all rated titles ↗</a></div>
+      <div class="content-grid content-rail">{% for item in highest_rated %}{% include "partials/content_card.html" %}{% endfor %}</div>
+    </section>
+
+    <section class="content-section">
+      <div class="section-heading"><div><div class="eyebrow">MOVIE COLLECTION</div><h2>Highest rated movies</h2><p>Ranked by the IMDb scores available in the supplied dataset.</p></div><a class="text-link" href="{{ url_for('web.discover', type='Movie', sort='rating') }}">Browse movies ↗</a></div>
+      <div class="content-grid content-rail">{% for item in top_movies %}{% include "partials/content_card.html" %}{% endfor %}</div>
+    </section>
+
+    <section class="content-section">
+      <div class="section-heading"><div><div class="eyebrow">SERIES COLLECTION</div><h2>Highest rated TV shows</h2><p>Series records ranked by their available IMDb scores; not a live popularity chart.</p></div><a class="text-link" href="{{ url_for('web.discover', type='Series', sort='rating') }}">Browse TV shows ↗</a></div>
+      <div class="content-grid content-rail">{% for item in top_series %}{% include "partials/content_card.html" %}{% endfor %}</div>
+    </section>
+
+    {% if latest_added %}
+    <section class="content-section">
+      <div class="section-heading"><div><div class="eyebrow">CATALOG TIMELINE</div><h2>Recently added to Netflix</h2><p>Based on Netflix Release Date values present in the source CSV.</p></div><a class="text-link" href="{{ url_for('web.discover', sort='latest') }}">Browse latest additions ↗</a></div>
+      <div class="content-grid content-rail">{% for item in latest_added %}{% include "partials/content_card.html" %}{% endfor %}</div>
+    </section>
+    {% endif %}
+  {% else %}
+    <section class="empty-state large-empty"><span class="empty-icon">!</span><h1>We couldn't load the catalog.</h1><p>Check that <code>Netflix dataset.csv</code> exists in the project's <code>data</code> folder, then restart the server.</p></section>
+  {% endif %}
+
+  <section class="about-strip" id="about"><div><div class="eyebrow">ABOUT THE PROJECT</div><h2>More than a title search.</h2><p>This portfolio project combines a Flask REST API, dataset-driven analytics and a content-based recommendation engine. Recommendation scores express text similarity, not user preference or a guaranteed match.</p></div><a href="{{ url_for('web.analytics') }}" class="button button-secondary">Open analytics <span>↗</span></a></section>
+{% endblock %}

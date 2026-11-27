@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block title %}Not found · Netflix Content Intelligence{% endblock %}
+{% block breadcrumb %}Not found{% endblock %}
+{% block content %}<section class="empty-state large-empty"><span class="empty-icon">404</span><h1>This page isn't in the catalog.</h1><p>The page or content record may have moved, or the URL may be incorrect.</p><a href="{{ url_for('web.home') }}" class="button button-primary">Back to overview</a></section>{% endblock %}

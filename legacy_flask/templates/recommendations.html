@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Recommendations · Netflix Content Intelligence{% endblock %}
+{% block content %}
+<section class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> METADATA-BASED DISCOVERY</div><h1>Find your next <em>favourite.</em></h1><p class="section-intro">Choose genres and content types. Recommendations are ranked from your explicit selections and available catalog ratings—not viewing history.</p></div></section>
+<section class="preferences-panel" data-preferences-root>
+  <div class="preferences-section"><div class="preferences-title"><div><span class="eyebrow">01 / GENRE PREFERENCES</span><h2>What are you in the mood for?</h2></div><button type="button" class="text-button" id="clear-preferences">Clear selections</button></div>
+    <div class="genre-choice-grid">{% for genre in genre_options %}<label class="genre-choice"><input type="checkbox" name="genres" value="{{ genre }}"><span>{{ genre }}</span></label>{% endfor %}</div>
+  </div>
+  <div class="preferences-section"><span class="eyebrow">02 / CONTENT TYPE</span><h2>Choose what to explore</h2><div class="type-choice-row"><label class="type-choice"><input type="checkbox" name="types" value="Movie" checked><span>Movies</span></label><label class="type-choice"><input type="checkbox" name="types" value="Series" checked><span>TV Shows</span></label></div></div>
+  <div class="preferences-footer"><p id="preference-message" role="status" aria-live="polite">Your choices are stored only in this browser.</p><button class="button button-primary" type="button" id="apply-preferences">Find recommendations ↗</button></div>
+</section>
+<section class="content-section preference-results-section"><div class="section-heading"><div><div class="eyebrow">CATALOG MATCHES</div><h2>Recommended titles</h2><p>Preference match scores are ranking indicators, not probabilities.</p></div></div><p id="recommendation-status" class="list-status" role="status" aria-live="polite">Choose preferences to get started.</p><div id="preference-results" class="content-grid"></div></section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/preferences.js') }}" defer></script>{% endblock %}

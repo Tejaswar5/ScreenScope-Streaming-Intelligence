@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ item.get('Title') if item else 'Content details' }} · Netflix Content Intelligence{% endblock %}
+{% block breadcrumb %}Content details{% endblock %}
+{% block content %}
+{% if item %}
+  <a class="back-link" href="{{ url_for('web.discover') }}">← Back to discovery</a>
+  <section class="detail-hero">
+    <div class="detail-art">
+      {% set detail_image = item.get('Image') if item.get('Image') and item.get('Image').startswith('https://') else '' %}
+      {% set detail_poster = item.get('Poster') if item.get('Poster') and item.get('Poster').startswith('https://') else '' %}
+      <img src="{{ detail_image or detail_poster or url_for('static', filename='images/poster-placeholder.svg') }}" data-fallback="{{ detail_poster if detail_image and detail_poster else '' }}" data-placeholder="{{ url_for('static', filename='images/poster-placeholder.svg') }}" alt="Artwork for {{ item.get('Title') }}" class="detail-poster">
+    </div>
+    <div class="detail-copy">
+      <div class="eyebrow">CONTENT PROFILE / {{ item.get('Series or Movie') or 'TITLE' }}</div>
+      <h1>{{ item.get('Title') }}</h1>
+      <div class="detail-meta">
+        {% if item.get('Release Year') %}<span>{{ item.get('Release Year') }}</span>{% endif %}
+        {% if item.get('Runtime') %}<span>{{ item.get('Runtime') }}</span>{% endif %}
+        {% if item.get('View Rating') %}<span>{{ item.get('View Rating') }}</span>{% endif %}
+        {% if item.get('IMDb Score') is not none %}<span class="rating-highlight">★ {{ '%.1f'|format(item.get('IMDb Score')|float) }} IMDb</span>{% endif %}
+      </div>
+      {% if item.get('Genre') %}<div class="detail-genres">{% for genre in item.get('Genre').split(',') %}<span>{{ genre.strip() }}</span>{% endfor %}</div>{% endif %}
+      <p class="detail-summary">{{ item.get('Summary') or 'No synopsis is available in the source dataset for this title.' }}</p>
+      <div class="detail-actions">
+        <button type="button" class="button button-secondary" data-watchlist-toggle="{{ item.content_id }}" aria-pressed="false">＋ Add to My List</button>
+        {% if item.get('Netflix Link') and item.get('Netflix Link').startswith('https://') %}<a href="{{ item.get('Netflix Link') }}" target="_blank" rel="noopener noreferrer" class="button button-primary">Open on Netflix ↗</a>{% endif %}
+        {% if item.get('TMDb Trailer') and item.get('TMDb Trailer').startswith('https://') %}<a href="{{ item.get('TMDb Trailer') }}" target="_blank" rel="noopener noreferrer" class="button button-secondary">Watch trailer ↗</a>{% endif %}
+        {% if item.get('IMDb Link') and item.get('IMDb Link').startswith('https://') %}<a href="{{ item.get('IMDb Link') }}" target="_blank" rel="noopener noreferrer" class="button button-ghost">IMDb ↗</a>{% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="detail-information">
+    <div class="section-heading compact-heading"><div><div class="eyebrow">AVAILABLE SOURCE METADATA</div><h2>Content information</h2></div></div>
+    <div class="metadata-grid">
+      {% for label, key in [('Director','Director'),('Cast','Actors'),('Writer','Writer'),('Country','Country'),('Languages','Languages'),('Production house','Production House'),('Release date','Release Date'),('Netflix release date','Netflix Release Date'),('Rotten Tomatoes','Rotten Tomatoes Score'),('Metacritic','Metacritic Score'),('IMDb votes','IMDb Votes'),('Awards received','Awards Received')] %}
+        {% if item.get(key) is not none %}<div class="metadata-item"><small>{{ label }}</small><strong>{{ item.get(key) }}</strong></div>{% endif %}
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="content-section detail-recommendations">
+    <div class="section-heading"><div><div class="eyebrow">TF-IDF + COSINE SIMILARITY</div><h2>Related titles</h2><p>Ranked by content metadata similarity. The score is not a probability or personal preference prediction.</p></div></div>
+    {% if recommendations %}<div class="content-grid">{% for item in recommendations %}{% include "partials/content_card.html" %}{% endfor %}</div>{% else %}<div class="empty-state"><h3>No close matches found.</h3><p>There may not be enough shared metadata to return related titles.</p></div>{% endif %}
+  </section>
+{% else %}
+  <div class="empty-state"><h1>Content unavailable</h1><p>{{ dataset_error or 'The requested record could not be found.' }}</p><a href="{{ url_for('web.discover') }}" class="button button-secondary">Back to discovery</a></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,1 @@
+"""ScreenScope FastAPI application package."""

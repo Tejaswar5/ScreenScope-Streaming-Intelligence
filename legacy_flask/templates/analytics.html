@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Analytics · Netflix Content Intelligence{% endblock %}
+{% block breadcrumb %}Analytics{% endblock %}
+{% block head %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>{% endblock %}
+{% block content %}
+<section class="page-heading analytics-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> DATA INTELLIGENCE / 03</div><h1>See the catalog <em>in context.</em></h1><p class="section-intro">Explore the actual distribution of titles, genres, countries, release years and available IMDb ratings.</p></div><span class="data-stamp">SOURCE: NETFLIX CSV</span></section>
+{% if analytics %}
+  {% set stats = analytics.stats %}
+  <section class="analytics-filter-panel">
+    <form class="analytics-filter-form" method="get" action="{{ url_for('web.analytics') }}" id="analytics-filter-form">
+      <div class="filter-field"><label for="analytics-type">CONTENT TYPE</label><select name="type" id="analytics-type"><option value="">All types</option>{% for value in options.types %}<option value="{{ value }}" {% if filters.get('type') == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></div>
+      <div class="filter-field"><label for="analytics-genre">GENRE</label><select name="genre" id="analytics-genre"><option value="">All genres</option>{% for value in options.genres %}<option value="{{ value }}" {% if filters.get('genre') == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></div>
+      <div class="filter-field"><label for="analytics-country">COUNTRY</label><select name="country" id="analytics-country"><option value="">All countries</option>{% for value in options.countries %}<option value="{{ value }}" {% if filters.get('country') == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></div>
+      <div class="filter-field"><label for="analytics-year">RELEASE YEAR</label><select name="year" id="analytics-year"><option value="">Any year</option>{% for value in options.years|reverse %}<option value="{{ value }}" {% if filters.get('year') == value|string %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></div>
+      <div class="filter-field"><label for="analytics-added-year">NETFLIX ADDED YEAR</label><select name="added_year" id="analytics-added-year"><option value="">Any year</option>{% for value in options.added_years|reverse %}<option value="{{ value }}" {% if filters.get('added_year') == value|string %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></div>
+      <div class="filter-field"><label for="analytics-min-rating">MIN. IMDb</label><select name="min_rating" id="analytics-min-rating"><option value="">Any score</option>{% for value in [5,6,7,8,9] %}<option value="{{ value }}" {% if filters.get('min_rating') == value|string %}selected{% endif %}>{{ value }}+</option>{% endfor %}</select></div>
+      <div class="filter-field"><label for="analytics-view-rating">CONTENT RATING</label><select name="view_rating" id="analytics-view-rating"><option value="">Any rating</option>{% for value in options.view_ratings %}<option value="{{ value }}" {% if filters.get('view_rating') == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></div>
+      <div class="filter-actions"><button class="button button-primary" type="submit">Apply filters ↗</button><a class="button button-secondary" href="{{ url_for('web.analytics') }}">Reset</a></div>
+    </form>
+    <div class="analytics-export-actions"><a class="button button-secondary button-small" href="{{ url_for('api.analytics_pdf_report', **request.args.to_dict()) }}">Download PDF report ↓</a><a class="button button-secondary button-small" href="{{ url_for('api.export_content_csv', **request.args.to_dict()) }}">Export matching titles CSV ↓</a></div>
+  </section>
+  <section class="metrics-grid analytics-metrics">
+    <div class="metric-card"><div class="metric-top"><span>TOTAL TITLES</span><span class="metric-icon">▣</span></div><strong>{{ "{:,}".format(stats.total_titles) }}</strong><small>All dataset records</small></div>
+    <div class="metric-card"><div class="metric-top"><span>MOVIES</span><span class="metric-icon">◩</span></div><strong>{{ "{:,}".format(stats.movies) }}</strong><small>Movie records</small></div>
+    <div class="metric-card"><div class="metric-top"><span>TV SHOWS</span><span class="metric-icon">▤</span></div><strong>{{ "{:,}".format(stats.tv_shows) }}</strong><small>Series records</small></div>
+    <div class="metric-card"><div class="metric-top"><span>COUNTRIES</span><span class="metric-icon">◎</span></div><strong>{{ "{:,}".format(stats.total_countries) }}</strong><small>Distinct country labels</small></div>
+    <div class="metric-card"><div class="metric-top"><span>AVG. IMDb</span><span class="metric-icon">★</span></div><strong>{{ '%.2f'|format(stats.average_imdb_score) if stats.average_imdb_score is not none else '—' }}</strong><small>{{ "{:,}".format(stats.rated_titles) }} records with score</small></div>
+  </section>
+
+  <section class="charts-grid">
+    <article class="chart-card chart-card-wide" data-drill-key="type"><div class="chart-heading"><div><span class="eyebrow">CONTENT MIX</span><h2>Movies vs TV shows</h2><p>Number of records by content type.</p></div></div><div class="chart-canvas chart-canvas-donut"><canvas id="typeChart" aria-label="Movies compared with series" role="img"></canvas></div></article>
+    <article class="chart-card" data-drill-key="genre"><div class="chart-heading"><div><span class="eyebrow">GENRE LANDSCAPE</span><h2>Top 10 genres</h2><p>Genre labels counted across records.</p></div></div><div class="chart-canvas"><canvas id="genreChart" aria-label="Top ten genres" role="img"></canvas></div></article>
+    <article class="chart-card"><div class="chart-heading"><div><span class="eyebrow">GENRE MIX</span><h2>Genre distribution</h2><p>Top seven labels plus the remaining genres.</p></div></div><div class="chart-canvas"><canvas id="genreDistributionChart" aria-label="Genre distribution doughnut chart" role="img"></canvas></div></article>
+    <article class="chart-card" data-drill-key="country"><div class="chart-heading"><div><span class="eyebrow">GEOGRAPHY</span><h2>Top 10 countries</h2><p>Country appearances across content records.</p></div></div><div class="chart-canvas"><canvas id="countryChart" aria-label="Top countries" role="img"></canvas></div></article>
+    <article class="chart-card chart-card-wide" data-drill-key="year"><div class="chart-heading"><div><span class="eyebrow">RELEASE TIMELINE</span><h2>Content by release year</h2><p>Only rows with a parseable Release Date are included.</p></div></div><div class="chart-canvas chart-canvas-line"><canvas id="yearChart" aria-label="Content by release year" role="img"></canvas></div></article>
+    <article class="chart-card chart-card-wide" data-drill-key="added_year"><div class="chart-heading"><div><span class="eyebrow">CATALOG ADDITIONS</span><h2>Content added to Netflix</h2><p>Year-wise count based on the Netflix Release Date field.</p></div></div><div class="chart-canvas chart-canvas-line"><canvas id="additionsChart" aria-label="Content added to Netflix by year" role="img"></canvas></div></article>
+    <article class="chart-card" data-drill-key="imdb_range"><div class="chart-heading"><div><span class="eyebrow">RATING PROFILE</span><h2>IMDb score distribution</h2><p>Available scores grouped into two-point ranges.</p></div></div><div class="chart-canvas"><canvas id="ratingChart" aria-label="IMDb score distribution" role="img"></canvas></div></article>
+    <article class="chart-card" data-drill-key="view_rating"><div class="chart-heading"><div><span class="eyebrow">CONTENT CLASSIFICATION</span><h2>Content rating comparison</h2><p>Counts by the source dataset's content rating labels.</p></div></div><div class="chart-canvas"><canvas id="contentRatingChart" aria-label="Content rating distribution" role="img"></canvas></div></article>
+  </section>
+
+  <section class="quality-panel"><div><div class="eyebrow">DATA QUALITY SNAPSHOT</div><h2>Understand the source.</h2><p>Missing metadata is kept missing rather than replaced with invented values.</p></div>
+    <div class="quality-stats">
+      <div><strong>{{ "{:,}".format(analytics.data_quality.missing_imdb_score) }}</strong><small>Missing IMDb scores</small></div>
+      <div><strong>{{ "{:,}".format(analytics.data_quality.missing_director or 0) }}</strong><small>Missing directors</small></div>
+      <div><strong>{{ "{:,}".format(analytics.data_quality.missing_summary or 0) }}</strong><small>Missing summaries</small></div>
+      <div><strong>{{ "{:,}".format(analytics.data_quality.valid_release_years) }}</strong><small>Valid release years</small></div>
+    </div>
+  </section>
+  <p class="chart-note">All chart values are calculated from the supplied CSV at application startup. Genre and country counts represent appearances; one title can contribute to more than one label. Chart.js is loaded from a CDN, so charts require an internet connection.</p>
+{% else %}
+  <div class="empty-state"><h2>Analytics are unavailable.</h2><p>{{ dataset_error or 'The dataset could not be loaded.' }}</p></div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if analytics %}
+<script id="analytics-payload" type="application/json">{{ analytics|tojson }}</script>
+<script src="{{ url_for('static', filename='js/analytics.js') }}" defer></script>
+{% endif %}
+{% endblock %}

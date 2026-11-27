@@ -1,0 +1,32 @@
+{
+  "rows": 9425,
+  "columns": 29,
+  "exact_duplicates": 0,
+  "unique_titles": 9166,
+  "movies": 7010,
+  "series": 2415,
+  "avg_imdb": 6.96,
+  "top_genres": [
+    [
+      "Drama",
+      4803
+    ],
+    [
+      "Comedy",
+      3305
+    ],
+    [
+      "Action",
+      2149
+    ],
+    [
+      "Thriller",
+      2071
+    ],
+    [
+      "Romance",
+      1812
+    ]
+  ],
+  "generated": "2026-11-27 13:38:32.220223"
+}

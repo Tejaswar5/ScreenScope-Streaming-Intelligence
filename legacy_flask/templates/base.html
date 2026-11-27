@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080808">
+  <meta name="description" content="Netflix Content Intelligence — explore the catalog, discover similar titles and understand the data behind the collection.">
+  <title>{% block title %}Netflix Content Intelligence{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="{{ url_for('web.home') }}" aria-label="Netflix Content Intelligence home">
+          <span class="brand-wordmark">NCI</span>
+          <span class="brand-caption">ENTERTAINMENT ANALYTICS</span>
+        </a>
+
+        <button class="mobile-menu" id="mobile-menu" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">
+          <span></span><span></span><span></span>
+        </button>
+
+        <nav class="primary-nav" id="primary-nav" aria-label="Main navigation">
+          <a class="top-nav-link {% if request.endpoint == 'web.home' %}active{% endif %}" href="{{ url_for('web.home') }}" {% if request.endpoint == 'web.home' %}aria-current="page"{% endif %}>Home</a>
+          <a class="top-nav-link {% if request.endpoint == 'web.discover' and request.args.get('type') == 'Series' %}active{% endif %}" href="{{ url_for('web.discover', type='Series') }}">TV Shows</a>
+          <a class="top-nav-link {% if request.endpoint == 'web.discover' and request.args.get('type') == 'Movie' %}active{% endif %}" href="{{ url_for('web.discover', type='Movie') }}">Movies</a>
+          <a class="top-nav-link {% if request.endpoint == 'web.discover' and request.args.get('sort') == 'latest' %}active{% endif %}" href="{{ url_for('web.discover', sort='latest') }}">Latest</a>
+          <a class="top-nav-link {% if request.endpoint == 'web.discover' and not request.args.get('type') %}active{% endif %}" href="{{ url_for('web.discover') }}">Discover</a>
+          <a class="top-nav-link {% if request.endpoint == 'web.recommendations' %}active{% endif %}" href="{{ url_for('web.recommendations') }}">Recommendations</a>
+          <a class="top-nav-link {% if request.endpoint == 'web.my_list' %}active{% endif %}" href="{{ url_for('web.my_list') }}">My List <span class="watchlist-count" id="watchlist-count" aria-label="Saved titles">0</span></a>
+          <a class="top-nav-link {% if request.endpoint == 'web.analytics' %}active{% endif %}" href="{{ url_for('web.analytics') }}">Analytics</a>
+          <a class="top-nav-link {% if request.endpoint == 'web.ai_analyst' %}active{% endif %}" href="{{ url_for('web.ai_analyst') }}">AI Analyst</a>
+          <a class="top-nav-link {% if request.endpoint == 'web.data_management' %}active{% endif %}" href="{{ url_for('web.data_management') }}">Data</a>
+        </nav>
+
+        <div class="topbar-actions">
+          <form class="global-search" action="{{ url_for('web.discover') }}" method="get" role="search">
+            <span class="search-symbol" aria-hidden="true">⌕</span>
+            <input id="global-search" type="search" name="q" placeholder="Search the catalog" autocomplete="off" list="search-suggestions" aria-label="Search titles, directors, genres and cast">
+            <datalist id="search-suggestions"></datalist>
+          </form>
+          <a class="header-analytics" href="{{ url_for('web.analytics') }}" aria-label="Open analytics" title="Analytics">▥</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-panel">
+      <div class="page-content">
+        {% if dataset_error %}
+          <div class="alert alert-error"><strong>Dataset unavailable.</strong> {{ dataset_error }}</div>
+        {% endif %}
+        {% block content %}{% endblock %}
+      </div>
+      <footer class="app-footer">
+        <span>CONTENT INTELLIGENCE</span>
+        <span>Independent portfolio project · Not affiliated with Netflix</span>
+      </footer>
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

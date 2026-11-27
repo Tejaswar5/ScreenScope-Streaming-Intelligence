@@ -1,0 +1,16 @@
+# Do not send local environments, secrets, databases or build artifacts to Docker.
+.git
+.venv
+.venv*/
+**/node_modules
+**/dist
+**/__pycache__
+**/.pytest_cache
+.env
+**/.env
+instance
+data/imports
+*.sqlite3
+legacy_flask
+frontend
+docs

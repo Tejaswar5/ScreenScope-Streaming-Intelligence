@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Netflix AI Analyst · Content Intelligence{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}">{% endblock %}
+{% block content %}
+<section class="chat-page" id="ai-chat-app" data-catalog="{{ 'true' if catalog_available else 'false' }}">
+  <aside class="chat-sidebar" aria-label="Conversation history">
+    <div class="chat-sidebar-head">
+      <div><span class="chat-kicker">YOUR WORKSPACE</span><h2>Conversations</h2></div>
+      <button class="chat-icon-button" id="new-chat" type="button" title="New conversation" aria-label="New conversation">＋</button>
+    </div>
+    <p class="chat-side-caption">Recent chats are saved in this browser.</p>
+    <div class="chat-history-list" id="chat-history-list" aria-live="polite"></div>
+    <div class="chat-sidebar-bottom">
+      <div class="chat-status-row"><span class="status-dot"></span><span id="chat-mode-label">Checking assistant…</span></div>
+      <p>Catalog answers use records from your loaded dataset. Live generated AI is optional.</p>
+    </div>
+  </aside>
+
+  <main class="chat-main">
+    <header class="chat-topline">
+      <div class="chat-assistant-mark">N<span>AI</span></div>
+      <div><div class="chat-title">Netflix AI Analyst</div><div class="chat-subtitle" id="chat-subtitle">Entertainment insights, grounded in your catalog</div></div>
+      <div class="chat-top-actions">
+        <button class="chat-text-button" id="rename-chat" type="button" disabled>Rename</button>
+        <button class="chat-text-button danger" id="delete-chat" type="button" disabled>Delete</button>
+      </div>
+    </header>
+
+    <div class="chat-scroll" id="chat-scroll">
+      <section class="chat-welcome" id="chat-welcome">
+        <div class="welcome-orbit"><span>✦</span></div>
+        <span class="chat-kicker">INTELLIGENCE, NOT GUESSWORK</span>
+        <h1>Ask your catalog<br><em>anything.</em></h1>
+        <p>Explore titles, uncover trends, and get recommendations using the data loaded into this application.</p>
+        <div class="suggestion-grid">
+          <button class="suggestion-card" data-prompt="How many movies and TV shows are in the catalog?" type="button"><span>01 / CATALOG</span><strong>Summarize the catalog</strong><small>Movies, series and coverage</small></button>
+          <button class="suggestion-card" data-prompt="What are the most common genres in the catalog?" type="button"><span>02 / ANALYTICS</span><strong>Explore top genres</strong><small>Find the most represented categories</small></button>
+          <button class="suggestion-card" data-prompt="Recommend five thriller titles from the catalog." type="button"><span>03 / DISCOVERY</span><strong>Find a thriller</strong><small>Recommendations from real records</small></button>
+          <button class="suggestion-card" data-prompt="Find titles similar to Dark." type="button"><span>04 / SIMILARITY</span><strong>Find similar titles</strong><small>Use the content-based engine</small></button>
+        </div>
+      </section>
+      <div class="chat-messages" id="chat-messages" aria-live="polite" aria-label="Chat messages"></div>
+    </div>
+
+    <div class="chat-composer-wrap">
+      <div class="chat-error" id="chat-error" role="alert" hidden></div>
+      <form class="chat-composer" id="chat-form">
+        <label class="visually-hidden" for="chat-input">Message Netflix AI Analyst</label>
+        <textarea id="chat-input" rows="1" maxlength="2000" placeholder="Ask about titles, genres, release years, or trends…" autocomplete="off"></textarea>
+        <button class="chat-send" id="chat-send" type="submit" aria-label="Send message"><span>↑</span></button>
+      </form>
+      <div class="composer-foot"><span>Enter to send · Shift + Enter for a new line</span><span>AI can make mistakes · Verify important insights against the catalog</span></div>
+      {% if not chat_configured %}<div class="local-mode-note">Local catalog mode is active. Add an AI provider key to <code>.env</code> for generated conversational responses; no key is required to use catalog Q&amp;A.</div>{% endif %}
+    </div>
+  </main>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/chat.js') }}" defer></script>{% endblock %}

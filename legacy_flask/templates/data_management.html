@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Data Management · Netflix Content Intelligence{% endblock %}
+{% block content %}
+<section class="page-shell" style="max-width:1100px;margin:3rem auto;padding:0 1.25rem">
+  <p class="eyebrow">DATA OPERATIONS</p><h1>Dataset management</h1>
+  <p class="muted">Import a validated CSV or Excel workbook. The active source is switched only after validation succeeds; the original dataset remains unchanged.</p>
+  {% if stats %}<div class="analytics-kpi-grid" style="margin:2rem 0"><article class="analytics-kpi"><span>Active titles</span><strong>{{ stats.total_titles }}</strong></article><article class="analytics-kpi"><span>Movies</span><strong>{{ stats.movies }}</strong></article><article class="analytics-kpi"><span>TV shows</span><strong>{{ stats.tv_shows }}</strong></article></div>{% endif %}
+  <div class="panel" style="padding:1.5rem;border:1px solid var(--border-color);border-radius:16px">
+    <h2>Import dataset</h2><form id="dataset-import-form"><label for="dataset-file">CSV or XLSX file</label><input id="dataset-file" name="file" type="file" accept=".csv,.xlsx" required><button class="btn btn-primary" type="submit" id="dataset-import-submit">Validate and import</button></form>
+    <p id="dataset-import-status" role="status" aria-live="polite"></p><pre id="dataset-import-report" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+  </div>
+  <div class="panel" style="padding:1.5rem;margin-top:1.5rem;border:1px solid var(--border-color);border-radius:16px"><h2>Recent imports</h2><div id="dataset-import-history">Loading import history…</div></div>
+</section>
+<script>
+(async()=>{const form=document.getElementById('dataset-import-form'),status=document.getElementById('dataset-import-status'),report=document.getElementById('dataset-import-report'),history=document.getElementById('dataset-import-history'),button=document.getElementById('dataset-import-submit');let csrf='';try{csrf=(await (await fetch('/api/csrf')).json()).data.csrf_token}catch(e){}
+async function loadHistory(){const r=await fetch('/api/data/imports'),p=await r.json();history.textContent='';(p.data||[]).forEach(item=>{const row=document.createElement('p');row.textContent=`${item.filename} — ${item.status} — ${item.rows_loaded}/${item.rows_seen} rows`;history.append(row)});if(!p.data?.length)history.textContent='No imports yet.'}await loadHistory();
+form.addEventListener('submit',async e=>{e.preventDefault();const file=document.getElementById('dataset-file').files[0];if(!file)return;button.disabled=true;status.textContent='Validating and processing…';report.textContent='';try{const data=new FormData();data.append('file',file);const r=await fetch('/api/data/import',{method:'POST',headers:{'X-CSRF-Token':csrf},body:data});const p=await r.json();if(!r.ok||!p.success)throw new Error(p.message||'Import failed');status.textContent=p.message;report.textContent=JSON.stringify(p.data.quality,null,2)+`\n\nLoaded ${p.data.rows_loaded} of ${p.data.rows_seen} rows.`;form.reset();await loadHistory()}catch(err){status.textContent=err.message;await loadHistory()}finally{button.disabled=false}})})();
+</script>
+{% endblock %}

@@ -1,0 +1,43 @@
+name: CI
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install -r backend/requirements.txt
+      - run: python -m compileall -q backend/app backend/tests
+        env:
+          PYTHONPATH: backend
+      - run: python -m pytest backend/tests -q
+        env:
+          PYTHONPATH: backend
+          DATABASE_URL: sqlite:///./ci-test.sqlite3
+          DATASET_PATH: ./data/Netflix dataset.csv
+      - run: python analytics/generate_analysis.py
+      - run: python analytics/load_sqlite.py
+      - run: python analytics/validate_sql.py
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - working-directory: frontend
+        run: npm install --no-audit --no-fund
+      - working-directory: frontend
+        run: npm test
+      - working-directory: frontend
+        run: npm run build

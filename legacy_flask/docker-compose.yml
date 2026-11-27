@@ -1,0 +1,30 @@
+services:
+  netflix-content-intelligence:
+    build: .
+    container_name: netflix-content-intelligence
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: production
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in your .env file before starting Docker Compose}
+      DATASET_PATH: data/Netflix dataset.csv
+      DATABASE_PATH: /app/instance/nci.sqlite3
+      UPLOAD_FOLDER: /app/instance/imports
+      FLASK_DEBUG: "0"
+      LOG_LEVEL: INFO
+      AI_PROVIDER: ${AI_PROVIDER:-openai}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-gpt-4o-mini}
+      AI_BASE_URL: ${AI_BASE_URL:-https://api.openai.com/v1}
+      AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-25}
+    volumes:
+      - nci_data:/app/instance
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+volumes:
+  nci_data:

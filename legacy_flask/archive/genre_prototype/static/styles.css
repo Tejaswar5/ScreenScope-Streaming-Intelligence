@@ -1,0 +1,19 @@
+body {
+    font-family: Arial, sans-serif;
+    background: url("https://store-images.s-microsoft.com/image/apps.19703.9007199266246365.73e47f2a-59d9-4ab9-a337-947a9821644b.42888798-183a-4256-84f6-5c10020990b3?h=1280") no-repeat center center fixed;
+    background-size: cover;
+    color: white;
+    padding: 2em;
+}
+form {
+    margin-bottom: 2em;
+}
+input, select, button {
+    padding: 0.5em;
+    margin-right: 0.5em;
+}
+ul {
+    background: rgba(0, 0, 0, 0.6);
+    padding: 1em;
+    border-radius: 10px;
+}

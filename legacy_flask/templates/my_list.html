@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}My List · Netflix Content Intelligence{% endblock %}
+{% block content %}
+<section class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> YOUR COLLECTION</div><h1>My <em>List.</em></h1><p class="section-intro">Titles you save stay in this browser. No account or viewing history is collected.</p></div><div class="list-page-actions"><span id="my-list-count" class="data-stamp">0 SAVED TITLES</span><button class="button button-secondary" type="button" id="clear-my-list">Clear list</button></div></section>
+<section class="my-list-section" data-my-list-root>
+  <p class="list-status" id="my-list-status" role="status" aria-live="polite">Loading your saved titles…</p>
+  <div class="content-grid" id="my-list-grid"></div>
+  <div class="empty-state" id="my-list-empty" hidden><span class="empty-icon">＋</span><h2>Your list is waiting.</h2><p>Save a title from any content card or detail page and it will appear here.</p><a class="button button-primary" href="{{ url_for('web.discover') }}">Discover titles ↗</a></div>
+</section>
+{% endblock %}

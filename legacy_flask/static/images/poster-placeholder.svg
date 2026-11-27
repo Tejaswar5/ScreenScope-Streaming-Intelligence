@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Artwork unavailable">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#292929"/><stop offset="1" stop-color="#111"/></linearGradient></defs>
+  <rect width="640" height="360" fill="url(#g)"/>
+  <g fill="none" stroke="#555" stroke-width="5" opacity=".7"><rect x="260" y="103" width="120" height="100" rx="9"/><path d="M275 180l28-30 20 20 18-18 26 28"/><circle cx="344" cy="132" r="9"/></g>
+  <text x="320" y="250" fill="#888" font-family="Arial,sans-serif" font-size="19" text-anchor="middle" letter-spacing="4">ARTWORK UNAVAILABLE</text>
+</svg>

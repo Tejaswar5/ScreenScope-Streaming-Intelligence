@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Discover · Netflix Content Intelligence{% endblock %}
+{% block breadcrumb %}Discover content{% endblock %}
+{% block content %}
+  <section class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> CONTENT LIBRARY / 02</div><h1>Find something <em>worth watching.</em></h1><p class="section-intro">Search across titles, people, genres and summaries. Combine filters to narrow the catalog.</p></div></section>
+  {% if results %}
+  <section class="filter-panel">
+    <form method="get" action="{{ url_for('web.discover') }}" class="filter-form">
+      <div class="filter-field search-field"><label for="q">SEARCH THE CATALOG</label><input id="q" type="search" name="q" value="{{ filters.get('q', '') }}" placeholder="Title, cast, director, description..."></div>
+      <div class="filter-field"><label for="type">CONTENT TYPE</label><select id="type" name="type"><option value="">All types</option>{% for value in options.types %}<option value="{{ value }}" {% if filters.get('type') == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></div>
+      <div class="filter-field"><label for="genre">GENRE</label><select id="genre" name="genre"><option value="">All genres</option>{% for value in options.genres %}<option value="{{ value }}" {% if filters.get('genre') == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></div>
+      <div class="filter-field"><label for="country">COUNTRY</label><select id="country" name="country"><option value="">All countries</option>{% for value in options.countries %}<option value="{{ value }}" {% if filters.get('country') == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></div>
+      <div class="filter-field"><label for="year">RELEASE YEAR</label><select id="year" name="year"><option value="">Any year</option>{% for value in options.years|reverse %}<option value="{{ value }}" {% if filters.get('year') == value|string %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></div>
+      <div class="filter-field"><label for="added_year">NETFLIX ADDED YEAR</label><select id="added_year" name="added_year"><option value="">Any addition year</option>{% for value in options.added_years|reverse %}<option value="{{ value }}" {% if filters.get('added_year') == value|string %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></div>
+      <div class="filter-field"><label for="min_rating">MIN. IMDb SCORE</label><select id="min_rating" name="min_rating"><option value="">Any score</option>{% for value in [5,6,7,8,9] %}<option value="{{ value }}" {% if filters.get('min_rating') == value|string %}selected{% endif %}>{{ value }}+</option>{% endfor %}</select></div>
+      <div class="filter-field"><label for="max_rating">MAX. IMDb SCORE</label><select id="max_rating" name="max_rating"><option value="">No maximum</option>{% for value in [5,6,7,8,9,10] %}<option value="{{ value }}" {% if filters.get('max_rating') == value|string %}selected{% endif %}>Up to {{ value }}</option>{% endfor %}</select></div>
+      <div class="filter-field"><label for="runtime">RUNTIME</label><select id="runtime" name="runtime"><option value="">Any runtime</option>{% for value in options.runtimes %}<option value="{{ value }}" {% if filters.get('runtime') == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></div>
+      <div class="filter-field"><label for="view_rating">CONTENT RATING</label><select id="view_rating" name="view_rating"><option value="">Any rating</option>{% for value in options.view_ratings %}<option value="{{ value }}" {% if filters.get('view_rating') == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></div>
+      <div class="filter-field"><label for="director">DIRECTOR</label><input id="director" type="search" name="director" value="{{ filters.get('director', '') }}" placeholder="Director name"></div>
+      <div class="filter-field"><label for="cast">CAST MEMBER</label><input id="cast" type="search" name="cast" value="{{ filters.get('cast', '') }}" placeholder="Actor name"></div>
+      <div class="filter-field"><label for="sort">SORT BY</label><select id="sort" name="sort"><option value="title" {% if not filters.get('sort') or filters.get('sort') == 'title' %}selected{% endif %}>Title A–Z</option><option value="rating" {% if filters.get('sort') == 'rating' %}selected{% endif %}>IMDb score</option><option value="year" {% if filters.get('sort') == 'year' %}selected{% endif %}>Release year</option><option value="votes" {% if filters.get('sort') == 'votes' %}selected{% endif %}>IMDb votes</option><option value="latest" {% if filters.get('sort') == 'latest' %}selected{% endif %}>Recently added to Netflix</option></select></div>
+      <div class="filter-actions"><button class="button button-primary" type="submit">Apply filters <span>↗</span></button><a href="{{ url_for('web.discover') }}" class="button button-secondary">Clear all</a></div>
+    </form>
+  </section>
+
+  <section class="results-section">
+    <div class="results-toolbar"><div><strong>{{ "{:,}".format(results.total) }}</strong> <span>matching titles</span></div><div class="toolbar-actions"><span>Page {{ results.page }} of {{ results.pages }}</span><a class="button button-secondary button-small" href="{{ url_for('api.export_content_csv', **request.args.to_dict()) }}">Export CSV ↓</a></div></div>
+    {% set filter_labels = {'q':'Search','type':'Type','genre':'Genre','country':'Country','year':'Release year','added_year':'Netflix added year','min_rating':'Min IMDb','max_rating':'Max IMDb','runtime':'Runtime','view_rating':'Content rating','director':'Director','cast':'Cast','sort':'Sort'} %}
+    <div class="active-filter-chips" aria-label="Active filters">
+      {% for key, value in filters.items() %}{% if value and key in filter_labels %}<span class="active-filter-chip"><span>{{ filter_labels[key] }}: {{ value }}</span><button type="button" data-remove-filter="{{ key }}" aria-label="Remove {{ filter_labels[key] }} filter">×</button></span>{% endif %}{% endfor %}
+    </div>
+    {% if results['items'] %}
+      <div class="content-grid">{% for item in results['items'] %}{% include "partials/content_card.html" %}{% endfor %}</div>
+      {% if results.pages > 1 %}
+      <nav class="pagination" aria-label="Pagination">
+        {% if previous_url %}<a class="page-button" href="{{ previous_url }}">← Previous</a>{% else %}<span class="page-button disabled">← Previous</span>{% endif %}
+        <span class="page-number">Page {{ results.page }} / {{ results.pages }}</span>
+        {% if next_url %}<a class="page-button" href="{{ next_url }}">Next →</a>{% else %}<span class="page-button disabled">Next →</span>{% endif %}
+      </nav>
+      {% endif %}
+    {% else %}
+      <div class="empty-state"><span class="empty-icon">⌕</span><h2>No titles matched those filters.</h2><p>Try a broader search, remove one or more filters, or clear the filters to see the full catalog.</p><a class="button button-secondary" href="{{ url_for('web.discover') }}">Clear filters</a></div>
+    {% endif %}
+  </section>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Netflix Recommendation</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <h1>🎬 Netflix Recommendation System</h1>
+    <form method="post">
+        <select name="action">
+            <option value="title">Search by Title</option>
+            <option value="director">Search by Director</option>
+            <option value="genre">Search by Genre</option>
+            <option value="similar">Get Similar Titles</option>
+        </select>
+        <input type="text" name="query" required placeholder="Enter your query here">
+        <button type="submit">Submit</button>
+    </form>
+
+    {% if result %}
+        {% if result is string %}
+            <p>{{ result }}</p>
+        {% elif result is mapping %}
+            <h2>{{ result['Title'] }}</h2>
+            <ul>
+                <li>Type: {{ result['Series or Movie'] }}</li>
+                <li>Genre: {{ result['Genre'] }}</li>
+                <li>Director: {{ result['Director'] }}</li>
+                <li>Runtime: {{ result['Runtime'] }}</li>
+                <li>Country: {{ result['Country'] }}</li>
+                <li>Languages: {{ result['Languages'] }}</li>
+                <li>IMDb Score: {{ result['IMDb Score'] }}</li>
+                <li><a href="{{ result['Netflix Link'] }}">Netflix</a> | <a href="{{ result['TMDb Trailer'] }}">Trailer</a></li>
+            </ul>
+        {% else %}
+            <ul>
+                {% for item in result %}
+                    <li><strong>{{ item['Title'] }}</strong> ({{ item['Series or Movie'] }}) - {{ item['Genre'] }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endif %}
+
+    {% if similar %}
+        <h3>🔁 Similar Titles:</h3>
+        <ul>
+        {% for title, ttype, genre in similar %}
+            <li>{{ title }} ({{ ttype }}, Genre: {{ genre }})</li>
+        {% endfor %}
+        </ul>
+    {% endif %}
+</body>
+</html>
+

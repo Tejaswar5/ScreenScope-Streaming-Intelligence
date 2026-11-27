@@ -1,0 +1,22 @@
+<article class="content-card" data-content-id="{{ item.content_id }}">
+  <a class="poster-wrap" href="{{ url_for('web.content_detail', content_id=item.content_id) }}" aria-label="View details for {{ item.get('Title', 'content') }}">
+    {% set image = item.get('Image') if item.get('Image') and item.get('Image').startswith('https://') else '' %}
+    {% set poster = item.get('Poster') if item.get('Poster') and item.get('Poster').startswith('https://') else '' %}
+    <img class="poster-image" src="{{ image or poster or url_for('static', filename='images/poster-placeholder.svg') }}" data-fallback="{{ poster if image and poster else '' }}" data-placeholder="{{ url_for('static', filename='images/poster-placeholder.svg') }}" alt="Artwork for {{ item.get('Title', 'content') }}" loading="lazy">
+    <span class="poster-overlay"><span>VIEW DETAILS ↗</span></span>
+    {% if item.get('IMDb Score') is not none %}<span class="poster-rating">★ {{ '%.1f'|format(item.get('IMDb Score')|float) }}</span>{% endif %}
+  </a>
+  <div class="content-card-info">
+    <div class="content-card-title-row">
+      <a class="content-card-title" href="{{ url_for('web.content_detail', content_id=item.content_id) }}">{{ item.get('Title') or 'Untitled' }}</a>
+      <span class="type-pill">{{ item.get('Series or Movie') or 'Title' }}</span>
+    </div>
+    <p class="card-meta">{{ item.get('Release Year') or 'Year n/a' }}{% if item.get('Genre') %}<span>·</span>{{ item.get('Genre').split(',')[0] }}{% endif %}</p>
+    {% if item.get('similarity_score') is not none %}
+      <div class="similarity-meta"><strong>{{ '%.1f'|format(item.get('similarity_score')|float) }}%</strong> metadata similarity</div>
+      {% if item.get('recommendation_reasons') %}<div class="recommendation-reasons">{% for reason in item.get('recommendation_reasons') %}<span>{{ reason }}</span>{% endfor %}</div>{% endif %}
+    {% endif %}
+    {% if item.get('preference_match_score') is not none %}<div class="similarity-meta"><strong>{{ '%.1f'|format(item.get('preference_match_score')|float) }}%</strong> preference match score</div>{% endif %}
+    <button type="button" class="watchlist-button" data-watchlist-toggle="{{ item.content_id }}" aria-pressed="false">＋ My List</button>
+  </div>
+</article>

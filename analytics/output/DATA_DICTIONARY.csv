@@ -1,0 +1,30 @@
+﻿column,pandas_dtype,description,non_null_count,missing_count,missing_pct,distinct_non_null_values,example_value
+Title,object,Catalog title name.,9425,0,0.0,9166,Lets Fight Ghost
+Genre,object,Comma-separated genre labels; a title can contribute to multiple genre counts.,9400,25,0.27,1531,"Crime, Drama, Fantasy, Horror, Romance"
+Tags,object,Comma-separated discovery/category tags supplied with the source catalog.,9389,36,0.38,8552,"Comedy Programmes,Romantic TV Comedies,Horror Programmes,Thai TV Programmes"
+Languages,object,Language metadata associated with the title; source conventions may list multiple values.,9255,170,1.8,1208,"Swedish, Spanish"
+Series or Movie,object,Content format label (Movie or Series in this snapshot).,9425,0,0.0,2,Series
+Hidden Gem Score,float64,Source-provided hidden-gem score; source scale is not independently documented here.,9415,10,0.11,93,4.3
+Country,object,Country metadata; multiple countries may be comma-separated.,9414,11,0.12,5281,Thailand
+Runtime,object,"Source-provided runtime bucket/string, not a normalized duration in minutes.",9424,1,0.01,4,< 30 minutes
+Director,object,Director metadata.,7120,2305,24.46,4252,Tomas Alfredson
+Writer,object,Writer metadata.,7615,1810,19.2,6524,John Ajvide Lindqvist
+Actors,object,Cast/actor metadata; may contain comma-separated names.,9314,111,1.18,8835,"Lina Leandersson, K?re Hedebrant, Per Ragnar, Henrik Dahl"
+View Rating,object,"Content/viewing age rating label (for example, R).",6827,2598,27.56,24,R
+IMDb Score,float64,IMDb rating score as supplied in the CSV (0–10 scale).,9417,8,0.08,72,7.9
+Rotten Tomatoes Score,float64,Rotten Tomatoes score as supplied by the source (typically 0–100).,5445,3980,42.23,101,98.0
+Metacritic Score,float64,Metacritic score as supplied by the source (typically 0–100).,4082,5343,56.69,92,82.0
+Awards Received,float64,"Number of awards recorded in the source, where reported.",5226,4199,44.55,130,74.0
+Awards Nominated For,float64,"Number of award nominations recorded in the source, where reported.",6376,3049,32.35,200,57.0
+Boxoffice,object,Box-office text value; currency/format normalization is not applied in this snapshot.,3754,5671,60.17,3589,"$2,122,065 "
+Release Date,object,Original release date as a source-formatted string.,9217,208,2.21,4355,12-Dec-08
+Netflix Release Date,object,Netflix catalog-addition date as a source-formatted string.,9425,0,0.0,1642,3/4/2021
+Production House,object,Production company/house metadata.,4393,5032,53.39,3276,"Canal+, Sandrew Metronome"
+Netflix Link,object,Source Netflix title URL; availability may change and is not checked live.,9425,0,0.0,9425,https://www.netflix.com/watch/81415947
+IMDb Link,object,Source IMDb URL.,9101,324,3.44,8826,https://www.imdb.com/title/tt1139797
+Summary,object,Text synopsis used in discovery and recommendation features.,9420,5,0.05,9415,"A med student with a supernatural gift tries to cash in on his abilities by facing off against ghosts, till a wandering spirit brings romanc"
+IMDb Votes,float64,IMDb vote count as supplied by the source.,9415,10,0.11,6991,205926.0
+Image,object,Source image URL.,9425,0,0.0,9425,https://occ-0-4708-64.1.nflxso.net/dnm/api/v6/evlCitJPPCVCry0BZlEFb5-QjKc/AAAABcmgLCxN8dNahdY2kgd1hhcL2a6XrE92x24Bx5h6JFUvH5zMrv6lFWl_aWMt33
+Poster,object,Source poster URL.,8487,938,9.95,8347,https://m.media-amazon.com/images/M/MV5BOWM4NTY2NTMtZDZlZS00NTgyLWEzZDMtODE3ZGI1MzI3ZmU5XkEyXkFqcGdeQXVyNzI1NzMxNzM@._V1_SX300.jpg
+TMDb Trailer,object,Source trailer URL.,9425,0,0.0,9110,https://www.youtube.com/watch?v=LqB6XJix-dM
+Trailer Site,object,Trailer hosting/site label.,9424,1,0.01,2,YouTube
